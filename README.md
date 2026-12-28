@@ -664,7 +664,7 @@ Why:
 - **It fits the language.** Eider has no ambient state: capabilities, deadlines and
   cancellation tokens are passed. A function that takes a `tracing.Span` says so in its
   signature.
-- **No toolchain change, no release coupling.** The library works with Eider 0.10 as it is.
+- **No toolchain change, no release coupling.** The library works with Eider 0.11 as it is.
 
 What it costs: the span is a parameter. Libraries in the middle of a call chain have to pass it
 through or stay untraced, and existing function types have no place for it: an `http.Handler`
@@ -754,11 +754,11 @@ In your package's `eider.toml`:
 ```toml
 [deps.tracing]
 git = "https://github.com/klxdev/eider-tracing.git"
-version = "0.10.2"
+version = "0.11.0"
 uses = ["clock", "io", "net"]
 ```
 
-or `eider-pkg add tracing --git https://github.com/klxdev/eider-tracing.git --version 0.10.2`,
+or `eider-pkg add tracing --git https://github.com/klxdev/eider-tracing.git --version 0.11.0`,
 which writes the grant. The package uses `io` (random ids, the stdout exporter), `clock` and
 `net` (the HTTP client calls of `httpmw`, `rpcmw` and the exporters). A program that imports
 `tracing.grpcmw` or `tracing.poolmw` also grants it `threads` (eider-rpc's gRPC and
