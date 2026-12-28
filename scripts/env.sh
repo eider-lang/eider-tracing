@@ -29,7 +29,7 @@
 DEPS="http json logging rpc compression tls proto"
 
 die() { echo "$(basename "$0"): $*" >&2; exit 2; }
-install_hint="install eider (gh release download --repo klxdev/eider-lang --pattern install.sh && sh install.sh --toolchain; eider-lang's docs/site/tooling/eider.md), or set EIDER_TOOLCHAIN to an Eider toolchain or an eider-lang checkout"
+install_hint="install eider (gh release download --repo eider-lang/eider-lang --pattern install.sh && sh install.sh --toolchain; eider-lang's docs/site/tooling/eider.md), or set EIDER_TOOLCHAIN to an Eider toolchain or an eider-lang checkout"
 if [ -n "${EIDER_TOOLCHAIN:-}" ]; then
   toolchain=$(cd "$EIDER_TOOLCHAIN" 2>/dev/null && pwd -P) || die "EIDER_TOOLCHAIN=$EIDER_TOOLCHAIN: no such directory"
   chosen="EIDER_TOOLCHAIN"

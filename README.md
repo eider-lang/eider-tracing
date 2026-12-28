@@ -1,6 +1,6 @@
 # eider-tracing
 
-Distributed tracing for [Eider](https://github.com/klxdev/eider-lang) programs (eider-lang #215).
+Distributed tracing for [Eider](https://github.com/eider-lang/eider-lang) programs (eider-lang #215).
 A trace is a tree of spans; a span is a named piece of work with a start, an end, attributes,
 events and a status. The library has:
 
@@ -11,13 +11,13 @@ events and a status. The library has:
 - `tracing.jsonl`: finished spans as JSON lines on stdout, for development.
 - `tracing.otlp`: finished spans to an OpenTelemetry collector, OTLP over HTTP with JSON.
 - `tracing.otlppb`: the same with the binary Protobuf encoding, through
-  [eider-proto](https://github.com/klxdev/eider-proto).
+  [eider-proto](https://github.com/eider-lang/eider-proto).
 - `tracing.otlptls`: either encoding to an `https://` (or `http://`) URL, over eider-http's TLS client.
-- `tracing.httpmw`: server and client middleware for [eider-http](https://github.com/klxdev/eider-http).
+- `tracing.httpmw`: server and client middleware for [eider-http](https://github.com/eider-lang/eider-http).
 - `tracing.poolmw`: client spans for eider-http's pooled client (`http/pool`).
-- `tracing.rpcmw`: the same for JSON-RPC on [eider-rpc](https://github.com/klxdev/eider-rpc).
+- `tracing.rpcmw`: the same for JSON-RPC on [eider-rpc](https://github.com/eider-lang/eider-rpc).
 - `tracing.grpcmw`: server and client spans for eider-rpc's gRPC.
-- `tracing.logs`: trace and span ids on [eider-logging](https://github.com/klxdev/eider-logging) records.
+- `tracing.logs`: trace and span ids on [eider-logging](https://github.com/eider-lang/eider-logging) records.
 
 Every example on this page is a complete program; `scripts/test.sh` runs each one and compares
 what it prints with the output shown under it.
