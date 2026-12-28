@@ -5,8 +5,9 @@
 #   NOBUILD=1 sh scripts/test.sh   skip scripts/build.sh (the locks are already fetched)
 #
 # Every tests/*.ei and examples/*/tests/*.ei is run with the toolchain's compiler (`eider run`) and its
-# output compared with the .out next to it. Then README.md's examples: each ```eider block is a
-# program (written to target/readme/<n>.ei) and the ```output block after it what it prints. The tests in TSAN (they use threads) are then
+# output compared with the .out next to it. Then the examples of README.md and docs/reference.md:
+# each ```rust or ```eider block is a program (written to target/readme/<page>/<n>.ei) and the
+# ```output block after it what it prints. The tests in TSAN (they use threads) are then
 # built once under ThreadSanitizer and run once each, when $CC can build a TSan program
 # (else `skip`). Prints `ok   <test>` or `FAIL <test>` with a diff, then `ALL OK`; exits 1
 # on a failure, 2 when there is no usable toolchain (scripts/env.sh).
@@ -43,20 +44,22 @@ for f in tests/*.ei examples/*/tests/*.ei; do
   if is_crypto "$f" && no_backend "$got"; then echo "skip $f: this toolchain has no crypto backend to link"; continue; fi
   if [ "$got" = "$(cat "${f%.ei}.out")" ]; then echo "ok   $f"; else echo "FAIL $f"; echo "$got" | diff "${f%.ei}.out" - | head -10; fail=1; fi
 done
-R=$here/target/readme
-rm -rf "$R"
-mkdir -p "$R"
-awk -v dir="$R" '
-  /^```eider$/ { n++; f = dir "/" n ".ei"; mode = 1; next }
-  /^```output$/ { f = dir "/" n ".out"; mode = 1; printf "" > f; next }
-  /^```/ { mode = 0; next }
-  mode { print > f }' README.md
-for f in "$R"/*.ei; do
-  [ -f "$f" ] || continue
-  n=$(basename "$f" .ei)
-  if [ ! -f "$R/$n.out" ]; then echo "FAIL README.md example $n: no output block follows it"; fail=1; continue; fi
-  got=$(ei run "$f" 2>&1 < /dev/null)
-  if [ "$got" = "$(cat "$R/$n.out")" ]; then echo "ok   README.md example $n"; else echo "FAIL README.md example $n"; echo "$got" | diff "$R/$n.out" - | head -10; fail=1; fi
+for page in README.md docs/reference.md; do
+  R=$here/target/readme/$(basename "$page" .md)
+  rm -rf "$R"
+  mkdir -p "$R"
+  awk -v dir="$R" '
+    /^```(eider|rust)$/ { n++; f = dir "/" n ".ei"; mode = 1; next }
+    /^```output$/ { f = dir "/" n ".out"; mode = 1; printf "" > f; next }
+    /^```/ { mode = 0; next }
+    mode { print > f }' "$page"
+  for f in "$R"/*.ei; do
+    [ -f "$f" ] || continue
+    n=$(basename "$f" .ei)
+    if [ ! -f "$R/$n.out" ]; then echo "FAIL $page example $n: no output block follows it"; fail=1; continue; fi
+    got=$(ei run "$f" 2>&1 < /dev/null)
+    if [ "$got" = "$(cat "$R/$n.out")" ]; then echo "ok   $page example $n"; else echo "FAIL $page example $n"; echo "$got" | diff "$R/$n.out" - | head -10; fail=1; fi
+  done
 done
 if [ -n "$TSAN" ]; then
   T=$(mktemp -d)

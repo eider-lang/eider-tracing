@@ -17,7 +17,7 @@
 //!
 //! A method (`jsonrpc.Method`, `fn(Params) -> Result[...]`) is not handed the request, so it
 //! cannot start child spans of the server span through this module: eider-rpc has no hook for
-//! that yet (README, "Not done").
+//! that yet (docs/reference.md, "Limits and what is not done").
 //!
 //! Client. `call` and `notify` are `rpc/client`'s under a span of kind client that is a child
 //! of `parent`, named by the method, with the span's `traceparent` on the HTTP request:

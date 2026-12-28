@@ -13,8 +13,8 @@
 //! The messages are records that derive their schema (eider-proto's `@[derive(Schema)]`), with
 //! the names, field numbers and types of opentelemetry-proto 1.x
 //! (`opentelemetry/proto/collector/trace/v1/trace_service.proto`, `trace/v1/trace.proto`,
-//! `resource/v1/resource.proto`, `common/v1/common.proto`); the table is in README.md
-//! ("OTLP as Protobuf"). `export_request` fills them the way `otlp.payload` fills its JSON:
+//! `resource/v1/resource.proto`, `common/v1/common.proto`); the table is in
+//! docs/reference.md ("OTLP as Protobuf"). `export_request` fills them the way `otlp.payload` fills its JSON:
 //! one `ResourceSpans` with the endpoint's resource, one `ScopeSpans` per tracer scope name in
 //! order of first use, the same `flags` (the W3C flags, bit 8, and bit 9 for a remote parent),
 //! a `status` on every span. Ids are the raw bytes (16 and 8) here, where JSON has hex; times

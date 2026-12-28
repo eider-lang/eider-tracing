@@ -16,7 +16,7 @@
 //! handed the span it works under and starts children from it. A closure that is spawned as a
 //! task or queued on a pool captures the span like any other value, so the trace follows the
 //! work wherever the scheduler runs it: there is no "current span" kept by the runtime, and
-//! nothing to restore after a task parks and resumes on another worker (README, "Where the
+//! nothing to restore after a task parks and resumes on another worker (docs/reference.md, "Where the
 //! context lives").
 //!
 //!     let s = req                                // a handle to the same span

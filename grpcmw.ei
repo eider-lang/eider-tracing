@@ -39,7 +39,7 @@
 //! UNAUTHENTICATED) are the caller's doing and leave the server span `Unset`. `fails_server`
 //! and `fails_client` are that table.
 //!
-//! What eider-rpc gives no hook for (README, "gRPC"). It has no interceptors, so the server
+//! What eider-rpc gives no hook for (docs/reference.md, "gRPC"). It has no interceptors, so the server
 //! layer wraps each method of the services (`def.Method.run`): it sees what the method
 //! returns, not what goes on the wire. A handler that traps is caught here (the span is
 //! INTERNAL, as the status `rpc/grpc` sends, and has an event `trap` with the trap's text) and
