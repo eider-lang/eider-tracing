@@ -3,6 +3,12 @@
 eider-tracing's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## 0.11.1
+
+- **New address: `https://github.com/eider-lang/eider-tracing.git`** (it was under `klxdev`; eider-lang#314). A package is known by its address, so change
+  every Eider library in your `eider.toml` together, each with `version = "0.11.1"` or later. A project that keeps the old addresses
+  stays on 0.11.0, which still works. Nothing else changes.
+
 ## 0.11.0
 
 For Eider 0.11: the version and the `eider` series move to 0.11 with the toolchain; no source changes.
