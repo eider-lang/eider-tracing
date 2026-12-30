@@ -3,6 +3,11 @@
 eider-tracing's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## Unreleased
+
+- **Breaking, for Eider 0.12: `httpmw.request`, `httpmw.fetch`, `poolmw.send`, `get`, `post` and `finish`, and `otlptls.system` fail with an
+  `ioerror.Error`** (std.ioerror: `kind`, `message`, `code`) in place of a String, as the eider-http calls they wrap do.
+
 ## 0.11.1
 
 - **New address: `https://github.com/eider-lang/eider-tracing.git`** (it was under `klxdev`; eider-lang#314). A package is known by its address, so change

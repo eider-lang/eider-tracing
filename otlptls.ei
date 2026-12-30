@@ -32,6 +32,7 @@
 //! A program that imports this module links the crypto backend of the toolchain.
 
 import core.sys
+import std.ioerror
 import std.net
 import std.task
 import std.time
@@ -65,9 +66,9 @@ pub fn endpoint(url: List[u8], tls: secure.ClientTls) -> Result[Endpoint, String
 }
 
 /// `endpoint`, trusting the operating system's CA bundle (read now).
-pub fn system(url: List[u8]) -> Result[Endpoint, String] uses fs {
+pub fn system(url: List[u8]) -> Result[Endpoint, ioerror.Error] uses fs {
     let tls = secure.client_system()?
-    endpoint(url, tls)
+    endpoint(url, tls).map_err(ioerror.invalid_input)
 }
 
 // nothing after the authority: no `/`, `?` or `#` once the scheme's `//` is past
@@ -119,13 +120,13 @@ impl Endpoint {
         let connector = if self.to.secure { Some(self.tls.connector(self.to.host.copy())) } else { None }
         let mut conn = match client.connect_bytes(self.to.host.copy(), self.to.port, http.limits(), connector, dl) {
             Ok(c) => c
-            Err(why) => { return Err(otlp.Failure(0, why, true)) }
+            Err(why) => { return Err(otlp.Failure(0, why.message, true)) }
         }
         let got = conn.request(req, dl)
         conn.close()
         match got {
             Ok(resp) => if self.protobuf { otlppb.receipt(resp) } else { otlp.receipt(resp) }
-            Err(why) => Err(otlp.Failure(0, why, true))
+            Err(why) => Err(otlp.Failure(0, why.message, true))
         }
     }
 }

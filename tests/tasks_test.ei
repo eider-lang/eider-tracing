@@ -2,6 +2,7 @@
 // park on a sleep and on a channel, and resume on whichever worker is free), into a task
 // group, into the jobs of a thread pool and onto an OS thread. Every span must end up in the
 // trace of the span that was handed to its task, under the right parent.
+import std.error
 import std.io
 import std.task
 import std.time
@@ -82,7 +83,7 @@ fn main() uses io, clock, threads {
     for i in 0..20 {
         let k = i as i64
         let r = groot
-        g.spawn(|t: task.Token| -> Result[i64, String] {
+        g.spawn(|t: task.Token| -> Result[i64, error.Failure] {
             let s = r.child("member")
             s.int("i", k)
             time.sleep_ms(1)

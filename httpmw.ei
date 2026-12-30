@@ -39,6 +39,7 @@
 
 import core.sys
 import std.bytes
+import std.ioerror
 import std.net
 import std.time
 import http
@@ -164,7 +165,7 @@ fn client_span(parent: tracing.Span, req: http.Request, addr: net.Addr) -> traci
     span
 }
 
-fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[http.Response, String] uses clock {
+fn finish(span: tracing.Span, got: Result[http.Response, ioerror.Error]) -> Result[http.Response, ioerror.Error] uses clock {
     match got {
         Ok(resp) => {
             span.int("http.response.status_code", resp.status as i64)
@@ -177,7 +178,7 @@ fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[http
             Ok(resp)
         }
         Err(why) => {
-            span.fail(why.copy())
+            span.fail(why.message)
             span.end()
             Err(why)
         }
@@ -186,14 +187,14 @@ fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[http
 
 /// Sends `req` on `conn` under a client span that is a child of `parent`, with the span's
 /// `traceparent` (and the trace's `tracestate`) on the request.
-pub fn request(parent: tracing.Span, inout conn: client.Conn, req: http.Request, dl: time.Deadline) -> Result[http.Response, String] uses net, io, clock {
+pub fn request(parent: tracing.Span, inout conn: client.Conn, req: http.Request, dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let span = client_span(parent, req, conn.addr)
     let got = conn.request(inject(span.context(), req), dl)
     finish(span, got)
 }
 
 /// `request` on a new connection to `addr`, closed afterwards (`client.fetch`).
-pub fn fetch(parent: tracing.Span, addr: net.Addr, req: http.Request, dl: time.Deadline) -> Result[http.Response, String] uses net, io, clock {
+pub fn fetch(parent: tracing.Span, addr: net.Addr, req: http.Request, dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let span = client_span(parent, req, addr)
     let got = client.fetch(addr, inject(span.context(), req), dl)
     finish(span, got)

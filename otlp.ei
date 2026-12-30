@@ -98,7 +98,7 @@ impl Endpoint {
         let dl = time.after(self.timeout)
         let resp = match client.fetch(self.addr, self.request(spans), dl) {
             Ok(r) => r
-            Err(why) => { return Err(Failure(0, why, true)) }
+            Err(why) => { return Err(Failure(0, why.message, true)) }
         }
         receipt(resp)
     }

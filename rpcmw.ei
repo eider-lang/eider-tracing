@@ -26,6 +26,7 @@
 
 import core.sys
 import std.bytes
+import std.ioerror
 import std.time
 import json
 import http
@@ -144,7 +145,7 @@ fn client_span(parent: tracing.Span, method: str, id: Option[i64]) -> tracing.Sp
     span
 }
 
-fn post(span: tracing.Span, inout c: client.Conn, target: str, body: List[u8], dl: time.Deadline) -> Result[http.Response, String] uses net, io, clock {
+fn post(span: tracing.Span, inout c: client.Conn, target: str, body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let mut req = http.request("POST", sys.lit(target))
     req.set_header("Content-Type", sys.lit("application/json"))
     req.body = body
@@ -170,7 +171,7 @@ pub fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str
     let span = client_span(parent, method, Some(id))
     let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, Some(id)), dl) {
         Ok(r) => r
-        Err(why) => { return failed(span, why) }
+        Err(why) => { return failed(span, why.message) }
     }
     if resp.status != 200 { return failed(span, status_error(resp.status)) }
     let reply = match rpcclient.parse_reply(resp.body, id) {
@@ -194,7 +195,7 @@ pub fn notify(parent: tracing.Span, inout c: client.Conn, target: str, method: s
     let span = client_span(parent, method, None)
     let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, None), dl) {
         Ok(r) => r
-        Err(why) => { return failed(span, why) }
+        Err(why) => { return failed(span, why.message) }
     }
     if resp.status != 204 { return failed(span, status_error(resp.status)) }
     span.end()

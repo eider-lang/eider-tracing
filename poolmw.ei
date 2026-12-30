@@ -35,6 +35,7 @@
 
 import core.sys
 import std.bytes
+import std.ioerror
 import http
 import http.pool
 import http.secure
@@ -100,7 +101,7 @@ pub fn begin(parent: tracing.Span, c: pool.Client, call: pool.Call) -> tracing.S
 }
 
 /// Records what `pool.Client.send` returned on `span` and ends it; gives the result back.
-pub fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[http.Response, String] uses clock {
+pub fn finish(span: tracing.Span, got: Result[http.Response, ioerror.Error]) -> Result[http.Response, ioerror.Error] uses clock {
     match got {
         Ok(resp) => {
             if span.is_recording() {
@@ -142,7 +143,7 @@ pub fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[
             Ok(resp)
         }
         Err(why) => {
-            span.fail(why.copy())
+            span.fail(why.message)
             span.end()
             Err(why)
         }
@@ -151,18 +152,18 @@ pub fn finish(span: tracing.Span, got: Result[http.Response, String]) -> Result[
 
 /// Sends `call` through `c` under a client span that is a child of `parent`, with the span's
 /// `traceparent` (and the trace's `tracestate`) on the request and on every redirect of it.
-pub fn send(parent: tracing.Span, c: pool.Client, call: pool.Call) -> Result[http.Response, String] uses net, io, clock, threads {
+pub fn send(parent: tracing.Span, c: pool.Client, call: pool.Call) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     let span = begin(parent, c, call)
     let got = c.send(inject(span.context(), call))
     finish(span, got)
 }
 
 /// GET `url` through `c` under a client span.
-pub fn get(parent: tracing.Span, c: pool.Client, url: List[u8]) -> Result[http.Response, String] uses net, io, clock, threads {
+pub fn get(parent: tracing.Span, c: pool.Client, url: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     send(parent, c, pool.call("GET", url))
 }
 
 /// POST `body` to `url` through `c` under a client span.
-pub fn post(parent: tracing.Span, c: pool.Client, url: List[u8], content_type: str, body: List[u8]) -> Result[http.Response, String] uses net, io, clock, threads {
+pub fn post(parent: tracing.Span, c: pool.Client, url: List[u8], content_type: str, body: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     send(parent, c, pool.call("POST", url).with_body(content_type, body))
 }

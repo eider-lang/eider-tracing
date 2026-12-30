@@ -338,7 +338,7 @@ pub fn send(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> Result[otlp.Rec
     }
     let resp = match client.fetch(ep.addr, req, time.after(ep.timeout)) {
         Ok(r) => r
-        Err(why) => { return Err(otlp.Failure(0, why, true)) }
+        Err(why) => { return Err(otlp.Failure(0, why.message, true)) }
     }
     receipt(resp)
 }
