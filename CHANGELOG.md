@@ -3,7 +3,7 @@
 eider-tracing's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
-## Unreleased
+## 0.12.0
 
 - **Breaking, for Eider 0.12: `httpmw.request`, `httpmw.fetch`, `poolmw.send`, `get`, `post` and `finish`, and `otlptls.system` fail with an
   `ioerror.Error`** (std.ioerror: `kind`, `message`, `code`) in place of a String, as the eider-http calls they wrap do.

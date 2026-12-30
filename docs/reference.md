@@ -32,11 +32,11 @@ In your package's `eider.toml`:
 ```toml
 [deps.tracing]
 git = "https://github.com/eider-lang/eider-tracing.git"
-version = "0.11.1"
+version = "0.12.0"
 uses = ["clock", "fs", "io", "net", "threads"]
 ```
 
-or `eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.11.1`,
+or `eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.12.0`,
 which writes the grant. The package uses `io` (random ids, the stdout exporter), `clock` and
 `net` (the HTTP client calls of `httpmw`, `rpcmw` and the exporters), `threads`
 (`tracing.grpcmw` and `tracing.poolmw`: eider-rpc's gRPC and eider-http's pool use tasks) and
@@ -689,7 +689,7 @@ Why:
 - **It fits the language.** Eider has no ambient state: capabilities, deadlines and
   cancellation tokens are passed. A function that takes a `tracing.Span` says so in its
   signature.
-- **No toolchain change, no release coupling.** The library works with Eider 0.11 as it is.
+- **No toolchain change, no release coupling.** The library works with Eider 0.12 as it is.
 
 What it costs: the span is a parameter. Libraries in the middle of a call chain have to pass it
 through or stay untraced, and existing function types have no place for it: an `http.Handler`
