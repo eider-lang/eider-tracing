@@ -355,7 +355,7 @@ pub fn flush(buf: tracing.Buffer, ep: Endpoint) -> Flushed uses net, io, clock {
 
 /// Flushes `buf` to `ep` every `every` until `stop` is cancelled, then once more, and returns
 /// the totals. Run it on a task of its own.
-pub fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.Token) -> Flushed uses net, io, clock {
+pub fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.CancellationToken) -> Flushed uses net, io, clock {
     let mut total = Flushed(0, 0, None)
     let mut done = false
     while !done {
@@ -408,7 +408,7 @@ pub fn flush_with(buf: tracing.Buffer, max_batch: usize, send: Sender) -> Flushe
 }
 
 /// `run` through `send`: `flush_with` every `every` until `stop` is cancelled, then once more.
-pub fn run_with(buf: tracing.Buffer, max_batch: usize, send: Sender, every: time.Duration, stop: task.Token) -> Flushed uses io, clock {
+pub fn run_with(buf: tracing.Buffer, max_batch: usize, send: Sender, every: time.Duration, stop: task.CancellationToken) -> Flushed uses io, clock {
     let mut total = Flushed(0, 0, None)
     let mut done = false
     while !done {

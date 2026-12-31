@@ -83,7 +83,7 @@ fn main() uses io, clock, threads {
     for i in 0..20 {
         let k = i as i64
         let r = groot
-        g.spawn(|t: task.Token| -> Result[i64, error.Failure] {
+        g.spawn(|t: task.CancellationToken| -> Result[i64, error.Failure] {
             let s = r.child("member")
             s.int("i", k)
             time.sleep_ms(1)

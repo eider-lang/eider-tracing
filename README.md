@@ -19,7 +19,7 @@
 ## Get started
 
 ```sh
-eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.12.0
+eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.12.1
 ```
 
 This grants the package `clock`, `fs`, `io`, `net` and `threads`; [the reference](docs/reference.md#using-it) says which part needs

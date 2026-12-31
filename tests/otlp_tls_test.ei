@@ -56,7 +56,7 @@ fn requests(st: Mutex[Seen]) -> List[http.Request] {
     })
 }
 
-type Rig = { srv: server.Server, tok: task.Token, th: Task[server.Stats], port: i32 }
+type Rig = { srv: server.Server, tok: task.CancellationToken, th: Task[server.Stats], port: i32 }
 
 fn start(cfg: server.Config, st: Mutex[Seen]) -> Rig uses io, net, clock, threads {
     let srv = server.listen(net.ipv4(127, 0, 0, 1, 0), cfg).unwrap()

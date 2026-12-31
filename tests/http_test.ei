@@ -42,7 +42,7 @@ fn code(s: tracing.SpanData) -> String {
     }
 }
 
-type Rig = { srv: server.Server, tok: task.Token, th: Task[server.Stats] }
+type Rig = { srv: server.Server, tok: task.CancellationToken, th: Task[server.Stats] }
 
 fn start(h: http.Handler) -> Rig uses io, net, clock, threads {
     let mut cfg = server.config()

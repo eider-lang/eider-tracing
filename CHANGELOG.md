@@ -3,6 +3,13 @@
 eider-tracing's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## 0.12.1
+
+Needs Eider 0.12.6.
+
+- The functions that send spans until a token is cancelled take a `task.CancellationToken`, the new name of `task.Token`. Nothing to change in your code
+  for them.
+
 ## 0.12.0
 
 - **Breaking, for Eider 0.12: `httpmw.request`, `httpmw.fetch`, `poolmw.send`, `get`, `post` and `finish`, and `otlptls.system` fail with an

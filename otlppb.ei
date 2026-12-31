@@ -355,6 +355,6 @@ pub fn flush(buf: tracing.Buffer, ep: otlp.Endpoint) -> otlp.Flushed uses net, i
 
 /// `otlp.run` with the Protobuf encoding: flushes `buf` to `ep` every `every` until `stop` is
 /// cancelled, then once more.
-pub fn run(buf: tracing.Buffer, ep: otlp.Endpoint, every: time.Duration, stop: task.Token) -> otlp.Flushed uses net, io, clock {
+pub fn run(buf: tracing.Buffer, ep: otlp.Endpoint, every: time.Duration, stop: task.CancellationToken) -> otlp.Flushed uses net, io, clock {
     otlp.run_with(buf, ep.max_batch, sender(ep), every, stop)
 }
