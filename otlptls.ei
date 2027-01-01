@@ -46,7 +46,7 @@ import tracing.otlppb
 /// Where the spans go (`endpoint`), and how: `to` is the parsed URL, `tls` the trust for
 /// https, `protobuf` the encoding, `plain` everything tracing/otlp's endpoint holds (path,
 /// headers, resource, timeout, batch size; its address is not used).
-pub type Endpoint = {
+type Endpoint = {
     to: secure.Url,
     tls: secure.ClientTls,
     protobuf: bool,
@@ -56,7 +56,7 @@ pub type Endpoint = {
 /// The endpoint at `url` (`https://...` or `http://...`; bytes: `"https://...".bytes()`),
 /// trusting what `tls` says: JSON, no extra headers, an empty resource, 10 s per request,
 /// 512 spans per batch. Err for a URL that is not one (`secure.parse_url`) or is `ws(s)://`.
-pub fn endpoint(url: List[u8], tls: secure.ClientTls) -> Result[Endpoint, String] {
+fn endpoint(url: List[u8], tls: secure.ClientTls) -> Result[Endpoint, String] {
     let u = secure.parse_url(url.copy())?
     if u.ws { return Err(String.from("otlptls: the endpoint must be an http:// or https:// URL")) }
     let mut plain = otlp.endpoint(net.ipv4(0, 0, 0, 0, 0))
@@ -66,13 +66,13 @@ pub fn endpoint(url: List[u8], tls: secure.ClientTls) -> Result[Endpoint, String
 }
 
 /// `endpoint`, trusting the operating system's CA bundle (read now).
-pub fn system(url: List[u8]) -> Result[Endpoint, ioerror.Error] uses fs {
+fn system(url: List[u8]) -> Result[Endpoint, ioerror.Error] uses fs {
     let tls = secure.client_system()?
     endpoint(url, tls).map_err(ioerror.invalid_input)
 }
 
 // nothing after the authority: no `/`, `?` or `#` once the scheme's `//` is past
-fn url_has_no_path(url: List[u8]) -> bool {
+private fn url_has_no_path(url: List[u8]) -> bool {
     let mut slashes = 0
     for ch in url {
         if ch == 47 { slashes += 1 }
@@ -132,17 +132,17 @@ impl Endpoint {
 }
 
 /// `ep.send` as a value, for `otlp.flush_with` and `otlp.run_with`.
-pub fn sender(ep: Endpoint) -> otlp.Sender uses net, io, clock {
+fn sender(ep: Endpoint) -> otlp.Sender uses net, io, clock {
     |spans: List[tracing.SpanData]| -> Result[otlp.Receipt, otlp.Failure] { ep.send(spans) }
 }
 
 /// Sends everything `buf` holds to `ep`, in batches, as `otlp.flush` does.
-pub fn flush(buf: tracing.Buffer, ep: Endpoint) -> otlp.Flushed uses net, io, clock {
+fn flush(buf: tracing.Buffer, ep: Endpoint) -> otlp.Flushed uses net, io, clock {
     otlp.flush_with(buf, ep.plain.max_batch, sender(ep))
 }
 
 /// Flushes `buf` to `ep` every `every` until `stop` is cancelled, then once more, and returns
 /// the totals. Run it on a task of its own.
-pub fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.CancellationToken) -> otlp.Flushed uses net, io, clock {
+fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.CancellationToken) -> otlp.Flushed uses net, io, clock {
     otlp.run_with(buf, ep.plain.max_batch, sender(ep), every, stop)
 }

@@ -47,7 +47,7 @@ import tracing
 import tracing.jsonl
 
 /// Where spans are sent and what describes their source.
-pub type Endpoint = {
+type Endpoint = {
     addr: net.Addr,
     path: List[u8],
     headers: List[http.Header],
@@ -58,7 +58,7 @@ pub type Endpoint = {
 
 /// The collector at `addr`: path `/v1/traces`, no extra headers, an empty resource, 10 seconds
 /// per request, at most 512 spans per request.
-pub fn endpoint(addr: net.Addr) -> Endpoint {
+fn endpoint(addr: net.Addr) -> Endpoint {
     Endpoint(addr, sys.lit("/v1/traces"), List.new(), tracing.attrs(), time.seconds(10), 512)
 }
 
@@ -105,17 +105,17 @@ impl Endpoint {
 }
 
 /// What the collector said of a batch it accepted: how many spans it refused, and why.
-pub type Receipt = { rejected: i64, message: String }
+type Receipt = { rejected: i64, message: String }
 
 /// A batch that was not accepted: the HTTP status (0 when there was no response), what went
 /// wrong, and whether sending the same batch again later can succeed.
-pub type Failure = { status: i32, message: String, retry: bool }
+type Failure = { status: i32, message: String, retry: bool }
 
-fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("")) }
+private fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("")) }
 
 /// Reads an OTLP/HTTP response: a 200 is a `Receipt` (its `partialSuccess`, if any), anything
 /// else a `Failure` (429, 502, 503 and 504 can be retried).
-pub fn receipt(resp: http.Response) -> Result[Receipt, Failure] {
+fn receipt(resp: http.Response) -> Result[Receipt, Failure] {
     if resp.status == 200 {
         let mut out = Receipt(0, String.from(""))
         match json.parse(resp.body) {
@@ -165,12 +165,12 @@ pub fn receipt(resp: http.Response) -> Result[Receipt, Failure] {
 
 // ---- the payload
 
-fn member(inout w: json.Writer, key: str, v: List[u8]) {
+private fn member(inout w: json.Writer, key: str, v: List[u8]) {
     w.key(sys.lit(key))
     w.string(v)
 }
 
-fn any_value(inout w: json.Writer, v: tracing.Value) {
+private fn any_value(inout w: json.Writer, v: tracing.Value) {
     w.begin_object()
     match v {
         tracing.Text(s) => member(inout w, "stringValue", s.bytes())
@@ -188,7 +188,7 @@ fn any_value(inout w: json.Writer, v: tracing.Value) {
     w.end_object()
 }
 
-fn key_values(inout w: json.Writer, list: List[tracing.Attr]) {
+private fn key_values(inout w: json.Writer, list: List[tracing.Attr]) {
     w.begin_array()
     for a in list {
         w.begin_object()
@@ -201,7 +201,7 @@ fn key_values(inout w: json.Writer, list: List[tracing.Attr]) {
 }
 
 /// The number of a span kind in OTLP (`SPAN_KIND_INTERNAL` 1 to `SPAN_KIND_CONSUMER` 5).
-pub fn kind_code(k: tracing.Kind) -> i64 {
+fn kind_code(k: tracing.Kind) -> i64 {
     match k {
         tracing.Internal => 1
         tracing.Server => 2
@@ -211,7 +211,7 @@ pub fn kind_code(k: tracing.Kind) -> i64 {
     }
 }
 
-fn span(inout w: json.Writer, s: tracing.SpanData) {
+private fn span(inout w: json.Writer, s: tracing.SpanData) {
     w.begin_object()
     member(inout w, "traceId", s.ctx.trace_id.copy())
     member(inout w, "spanId", s.ctx.span_id.copy())
@@ -274,7 +274,7 @@ fn span(inout w: json.Writer, s: tracing.SpanData) {
 
 /// The body of an export request: an `ExportTraceServiceRequest` in JSON with `spans` under
 /// the resource `resource`, one `scopeSpans` entry per scope name in order of first use.
-pub fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
+fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
     let mut scopes: List[String] = List.new()
     for s in spans {
         if !scopes.contains(s.scope) { scopes.push(s.scope.copy()) }
@@ -319,10 +319,10 @@ pub fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u
 /// What a `flush` did: spans the collector took, spans it refused or that a final failure
 /// lost, and the failure that stopped it early (the spans not sent are back in the buffer when
 /// it can be retried).
-pub type Flushed = { sent: i64, lost: i64, failure: Option[Failure] }
+type Flushed = { sent: i64, lost: i64, failure: Option[Failure] }
 
 /// Sends everything `buf` holds to `ep`, in batches (see the module comment for failures).
-pub fn flush(buf: tracing.Buffer, ep: Endpoint) -> Flushed uses net, io, clock {
+fn flush(buf: tracing.Buffer, ep: Endpoint) -> Flushed uses net, io, clock {
     let all = buf.take()
     let mut out = Flushed(0, 0, None)
     let mut at: usize = 0
@@ -355,7 +355,7 @@ pub fn flush(buf: tracing.Buffer, ep: Endpoint) -> Flushed uses net, io, clock {
 
 /// Flushes `buf` to `ep` every `every` until `stop` is cancelled, then once more, and returns
 /// the totals. Run it on a task of its own.
-pub fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.CancellationToken) -> Flushed uses net, io, clock {
+fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.CancellationToken) -> Flushed uses net, io, clock {
     let mut total = Flushed(0, 0, None)
     let mut done = false
     while !done {
@@ -372,11 +372,11 @@ pub fn run(buf: tracing.Buffer, ep: Endpoint, every: time.Duration, stop: task.C
 
 /// What sends one batch and reads the collector's answer: `Endpoint.send` is one, and so are
 /// `tracing.otlppb`'s (Protobuf) and `tracing.otlptls`'s (https) senders.
-pub type Sender = fn(List[tracing.SpanData]) -> Result[Receipt, Failure]
+type Sender = fn(List[tracing.SpanData]) -> Result[Receipt, Failure]
 
 /// `flush` through `send`: everything `buf` holds, in batches of at most `max_batch` spans
 /// (0: one batch), with `flush`'s rules for failures.
-pub fn flush_with(buf: tracing.Buffer, max_batch: usize, send: Sender) -> Flushed {
+fn flush_with(buf: tracing.Buffer, max_batch: usize, send: Sender) -> Flushed {
     let all = buf.take()
     let mut out = Flushed(0, 0, None)
     let mut at: usize = 0
@@ -408,7 +408,7 @@ pub fn flush_with(buf: tracing.Buffer, max_batch: usize, send: Sender) -> Flushe
 }
 
 /// `run` through `send`: `flush_with` every `every` until `stop` is cancelled, then once more.
-pub fn run_with(buf: tracing.Buffer, max_batch: usize, send: Sender, every: time.Duration, stop: task.CancellationToken) -> Flushed uses io, clock {
+fn run_with(buf: tracing.Buffer, max_batch: usize, send: Sender, every: time.Duration, stop: task.CancellationToken) -> Flushed uses io, clock {
     let mut total = Flushed(0, 0, None)
     let mut done = false
     while !done {

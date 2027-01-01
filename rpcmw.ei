@@ -36,9 +36,9 @@ import rpc.jsonrpc
 import tracing
 import tracing.httpmw
 
-fn text(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap_or(String.from("")) }
+private fn text(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap_or(String.from("")) }
 
-fn id_text(d: json.Doc, node: u32) -> Option[String] {
+private fn id_text(d: json.Doc, node: u32) -> Option[String] {
     match json.as_int(d, node) {
         Some(n) => { return Some(String.from_int(n)) }
         None => {}
@@ -51,7 +51,7 @@ fn id_text(d: json.Doc, node: u32) -> Option[String] {
 
 /// What a request body says it is: the method (or "batch", or "invalid request") and the
 /// attributes that follow from the body.
-fn describe(body: List[u8]) -> (String, tracing.Attrs) {
+private fn describe(body: List[u8]) -> (String, tracing.Attrs) {
     let base = tracing.attrs().text("rpc.system", String.from("jsonrpc")).text("rpc.jsonrpc.version", String.from("2.0"))
     let invalid = String.from("invalid request")
     let d = match json.parse(body) {
@@ -83,7 +83,7 @@ fn describe(body: List[u8]) -> (String, tracing.Attrs) {
     (method, a)
 }
 
-fn record_reply(span: tracing.Span, resp: http.Response) {
+private fn record_reply(span: tracing.Span, resp: http.Response) {
     if resp.status >= 500 {
         let mut m = String.from("HTTP status ")
         m.append(String.from_int(resp.status as i64))
@@ -115,7 +115,7 @@ fn record_reply(span: tracing.Span, resp: http.Response) {
 
 /// Traces every JSON-RPC request `h` answers (see the module comment). `h`'s request carries
 /// the span's context as `httpmw.server`'s does (`httpmw.context(req)`).
-pub fn wrap(tr: tracing.Tracer, h: http.Handler) -> http.Handler uses io, clock {
+fn wrap(tr: tracing.Tracer, h: http.Handler) -> http.Handler uses io, clock {
     |req: http.Request| -> http.Response {
         let span = tr.begin(String.from("jsonrpc"), tracing.Server, httpmw.extract(req))
         if span.is_recording() {
@@ -131,9 +131,9 @@ pub fn wrap(tr: tracing.Tracer, h: http.Handler) -> http.Handler uses io, clock 
 }
 
 /// `jsonrpc.handler(t)`, traced.
-pub fn server(tr: tracing.Tracer, t: jsonrpc.Table) -> http.Handler uses io, clock { wrap(tr, jsonrpc.handler(t)) }
+fn server(tr: tracing.Tracer, t: jsonrpc.Table) -> http.Handler uses io, clock { wrap(tr, jsonrpc.handler(t)) }
 
-fn client_span(parent: tracing.Span, method: str, id: Option[i64]) -> tracing.Span uses io, clock {
+private fn client_span(parent: tracing.Span, method: str, id: Option[i64]) -> tracing.Span uses io, clock {
     let span = parent.child_kind(method, tracing.Client)
     span.text("rpc.system", String.from("jsonrpc"))
     span.text("rpc.jsonrpc.version", String.from("2.0"))
@@ -145,20 +145,20 @@ fn client_span(parent: tracing.Span, method: str, id: Option[i64]) -> tracing.Sp
     span
 }
 
-fn post(span: tracing.Span, inout c: client.Conn, target: str, body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
+private fn post(span: tracing.Span, inout c: client.Conn, target: str, body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let mut req = http.request("POST", sys.lit(target))
     req.set_header("Content-Type", sys.lit("application/json"))
     req.body = body
     c.request(httpmw.inject(span.context(), req), dl)
 }
 
-fn failed[T](span: tracing.Span, why: String) -> Result[T, String] uses clock {
+private fn failed[T](span: tracing.Span, why: String) -> Result[T, String] uses clock {
     span.fail(why.copy())
     span.end()
     Err(why)
 }
 
-fn status_error(status: i32) -> String {
+private fn status_error(status: i32) -> String {
     let mut m = String.from("jsonrpc: HTTP status ")
     m.append(String.from_int(status as i64))
     m
@@ -167,7 +167,7 @@ fn status_error(status: i32) -> String {
 /// `rpc/client`'s `call` under a client span that is a child of `parent`: calls `method` with
 /// `params` (JSON text; empty for none) at `target` on `c`, with id `id`. An error reply fails
 /// the span (and is still an `Ok(Fault(e))`, as in `rpc/client`).
-pub fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[rpcclient.Reply, String] uses net, io, clock {
+fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[rpcclient.Reply, String] uses net, io, clock {
     let span = client_span(parent, method, Some(id))
     let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, Some(id)), dl) {
         Ok(r) => r
@@ -191,7 +191,7 @@ pub fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str
 }
 
 /// `rpc/client`'s `notify` under a client span: Ok when the server answered 204.
-pub fn notify(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, String] uses net, io, clock {
+fn notify(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, String] uses net, io, clock {
     let span = client_span(parent, method, None)
     let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, None), dl) {
         Ok(r) => r

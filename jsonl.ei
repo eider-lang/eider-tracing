@@ -27,14 +27,14 @@ import json
 import tracing
 
 /// A float as JSON: a number, or the string "NaN", "Infinity" or "-Infinity".
-pub fn float_json(v: f64) -> List[u8] {
+fn float_json(v: f64) -> List[u8] {
     if v != v { return sys.lit("\"NaN\"") }
     if v > 1.7976931348623157e308 { return sys.lit("\"Infinity\"") }
     if v < -1.7976931348623157e308 { return sys.lit("\"-Infinity\"") }
     v.to_string().bytes()
 }
 
-fn value(inout w: json.Writer, v: tracing.Value) {
+private fn value(inout w: json.Writer, v: tracing.Value) {
     match v {
         tracing.Text(s) => w.string(s.bytes())
         tracing.Int(n) => w.int(n)
@@ -46,7 +46,7 @@ fn value(inout w: json.Writer, v: tracing.Value) {
     }
 }
 
-fn attributes(inout w: json.Writer, list: List[tracing.Attr]) {
+private fn attributes(inout w: json.Writer, list: List[tracing.Attr]) {
     w.begin_object()
     for a in list {
         w.key(a.key.bytes())
@@ -55,16 +55,16 @@ fn attributes(inout w: json.Writer, list: List[tracing.Attr]) {
     w.end_object()
 }
 
-fn member(inout w: json.Writer, key: str, v: List[u8]) {
+private fn member(inout w: json.Writer, key: str, v: List[u8]) {
     w.key(sys.lit(key))
     w.string(v)
 }
 
 /// Nanoseconds since the Unix epoch as RFC 3339 text in UTC ("2026-11-01T12:34:56.789Z").
-pub fn rfc3339(unix_ns: i64) -> List[u8] { time.unix_nanos(unix_ns).rfc3339().bytes() }
+fn rfc3339(unix_ns: i64) -> List[u8] { time.unix_nanos(unix_ns).rfc3339().bytes() }
 
 /// The line of one span (no trailing newline).
-pub fn line(s: tracing.SpanData) -> List[u8] {
+fn line(s: tracing.SpanData) -> List[u8] {
     let mut w = json.writer()
     w.begin_object()
     member(inout w, "name", s.name.bytes())
@@ -117,11 +117,11 @@ pub fn line(s: tracing.SpanData) -> List[u8] {
 }
 
 /// An exporter that writes each finished span as a line on stdout.
-pub fn stdout() -> tracing.Exporter uses io {
+fn stdout() -> tracing.Exporter uses io {
     |s: tracing.SpanData| -> () { io.outln(line(s)) }
 }
 
 /// An exporter that writes each finished span as a line on stderr.
-pub fn stderr() -> tracing.Exporter uses io {
+fn stderr() -> tracing.Exporter uses io {
     |s: tracing.SpanData| -> () { io.errln(line(s)) }
 }

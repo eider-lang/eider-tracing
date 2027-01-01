@@ -44,7 +44,7 @@ import tracing.otlp
 
 /// `AnyValue`'s oneof `value`.
 @[derive(Serialize, Deserialize, Schema)]
-pub type Value =
+type Value =
     | @[proto(tag = 1)] StringValue(value: String)
     | @[proto(tag = 2)] BoolValue(value: bool)
     | @[proto(tag = 3)] IntValue(value: i64)
@@ -54,22 +54,22 @@ pub type Value =
     | @[proto(tag = 7)] BytesValue(value: serialization.Bytes)
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.common.v1.AnyValue")]
-pub type AnyValue = { value: Option[Value] }
+type AnyValue = { value: Option[Value] }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.common.v1.ArrayValue")]
-pub type ArrayValue = { @[proto(tag = 1)] values: List[AnyValue] }
+type ArrayValue = { @[proto(tag = 1)] values: List[AnyValue] }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.common.v1.KeyValueList")]
-pub type KeyValueList = { @[proto(tag = 1)] values: List[KeyValue] }
+type KeyValueList = { @[proto(tag = 1)] values: List[KeyValue] }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.common.v1.KeyValue")]
-pub type KeyValue = {
+type KeyValue = {
     @[proto(tag = 1)] key: String,
     @[proto(tag = 2)] value: Option[AnyValue],
 }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.common.v1.InstrumentationScope")]
-pub type InstrumentationScope = {
+type InstrumentationScope = {
     @[proto(tag = 1)] name: String,
     @[proto(tag = 2)] version: String,
     @[proto(tag = 3)] attributes: List[KeyValue],
@@ -79,7 +79,7 @@ pub type InstrumentationScope = {
 // ---- opentelemetry/proto/resource/v1/resource.proto
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.resource.v1.Resource")]
-pub type Resource = {
+type Resource = {
     @[proto(tag = 1)] attributes: List[KeyValue],
     @[proto(tag = 2)] dropped_attributes_count: u32,
 }
@@ -88,7 +88,7 @@ pub type Resource = {
 
 /// `Span.Event`.
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.Span.Event")]
-pub type Event = {
+type Event = {
     @[proto(tag = 1, kind = "fixed64")] time_unix_nano: u64,
     @[proto(tag = 2)] name: String,
     @[proto(tag = 3)] attributes: List[KeyValue],
@@ -97,7 +97,7 @@ pub type Event = {
 
 /// `Span.Link`.
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.Span.Link")]
-pub type Link = {
+type Link = {
     @[proto(tag = 1)] trace_id: serialization.Bytes,
     @[proto(tag = 2)] span_id: serialization.Bytes,
     @[proto(tag = 3)] trace_state: String,
@@ -108,14 +108,14 @@ pub type Link = {
 
 /// `Status`: `code` is `Status.StatusCode` (0 unset, 1 ok, 2 error). Field 1 is reserved.
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.Status")]
-pub type Status = {
+type Status = {
     @[proto(tag = 2)] message: String,
     @[proto(tag = 3, kind = "enum")] code: i32,
 }
 
 /// `Span`: `kind` is `Span.SpanKind` (1 internal, 2 server, 3 client, 4 producer, 5 consumer).
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.Span")]
-pub type Span = {
+type Span = {
     @[proto(tag = 1)] trace_id: serialization.Bytes,
     @[proto(tag = 2)] span_id: serialization.Bytes,
     @[proto(tag = 3)] trace_state: String,
@@ -135,14 +135,14 @@ pub type Span = {
 }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.ScopeSpans")]
-pub type ScopeSpans = {
+type ScopeSpans = {
     @[proto(tag = 1)] scope: Option[InstrumentationScope],
     @[proto(tag = 2)] spans: List[Span],
     @[proto(tag = 3)] schema_url: String,
 }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.trace.v1.ResourceSpans")]
-pub type ResourceSpans = {
+type ResourceSpans = {
     @[proto(tag = 1)] resource: Option[Resource],
     @[proto(tag = 2)] scope_spans: List[ScopeSpans],
     @[proto(tag = 3)] schema_url: String,
@@ -151,36 +151,36 @@ pub type ResourceSpans = {
 // ---- opentelemetry/proto/collector/trace/v1/trace_service.proto
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.collector.trace.v1.ExportTraceServiceRequest")]
-pub type ExportTraceServiceRequest = { @[proto(tag = 1)] resource_spans: List[ResourceSpans] }
+type ExportTraceServiceRequest = { @[proto(tag = 1)] resource_spans: List[ResourceSpans] }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.collector.trace.v1.ExportTracePartialSuccess")]
-pub type ExportTracePartialSuccess = {
+type ExportTracePartialSuccess = {
     @[proto(tag = 1)] rejected_spans: i64,
     @[proto(tag = 2)] error_message: String,
 }
 
 @[derive(Serialize, Deserialize, Schema), proto(name = "opentelemetry.proto.collector.trace.v1.ExportTraceServiceResponse")]
-pub type ExportTraceServiceResponse = { @[proto(tag = 1)] partial_success: Option[ExportTracePartialSuccess] }
+type ExportTraceServiceResponse = { @[proto(tag = 1)] partial_success: Option[ExportTracePartialSuccess] }
 
 // ---- google/rpc/status.proto: the body of an answer that is not a 200
 
 /// `google.protobuf.Any`.
 @[derive(Serialize, Deserialize, Schema), proto(name = "google.protobuf.Any")]
-pub type Any = {
+type Any = {
     @[proto(tag = 1)] type_url: String,
     @[proto(tag = 2)] value: serialization.Bytes,
 }
 
 /// `google.rpc.Status`.
 @[derive(Serialize, Deserialize, Schema), proto(name = "google.rpc.Status")]
-pub type RpcStatus = {
+type RpcStatus = {
     @[proto(tag = 1)] code: i32,
     @[proto(tag = 2)] message: String,
     @[proto(tag = 3)] details: List[Any],
 }
 
 /// The schema of every message above.
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut reg = proto.schema[ExportTraceServiceRequest]()
     proto.add_schema[ExportTraceServiceResponse](inout reg)
     proto.add_schema[RpcStatus](inout reg)
@@ -189,7 +189,7 @@ pub fn registry() -> proto.Registry {
 
 // ---- spans as messages
 
-fn any_value(v: tracing.Value) -> AnyValue {
+private fn any_value(v: tracing.Value) -> AnyValue {
     match v {
         tracing.Text(s) => AnyValue(Some(StringValue(s.copy())))
         tracing.Int(n) => AnyValue(Some(IntValue(n)))
@@ -198,27 +198,27 @@ fn any_value(v: tracing.Value) -> AnyValue {
     }
 }
 
-fn key_values(list: List[tracing.Attr]) -> List[KeyValue] {
+private fn key_values(list: List[tracing.Attr]) -> List[KeyValue] {
     let mut out: List[KeyValue] = List.new()
     for a in list { out.push(KeyValue(a.key.copy(), Some(any_value(a.value)))) }
     out
 }
 
 /// An id as its bytes: `hex` is the lowercase hex this library keeps ids as (empty: no id).
-fn id_bytes(hex: List[u8]) -> serialization.Bytes {
+private fn id_bytes(hex: List[u8]) -> serialization.Bytes {
     serialization.Bytes(encoding.unhex(hex).unwrap_or(List.new()))
 }
 
-fn nanos(ns: i64) -> u64 { if ns < 0 { 0 } else { ns as u64 } }
+private fn nanos(ns: i64) -> u64 { if ns < 0 { 0 } else { ns as u64 } }
 
-fn count(n: i64) -> u32 {
+private fn count(n: i64) -> u32 {
     if n < 0 { return 0 }
     if n > 4294967295 { return 4294967295 }
     n as u32
 }
 
 /// One finished span as a `Span` message.
-pub fn span_message(s: tracing.SpanData) -> Span {
+fn span_message(s: tracing.SpanData) -> Span {
     // the W3C flags, bit 8: bit 9 is meaningful, bit 9: the parent is remote
     let mut flags: u32 = (s.ctx.flags as u32) + 256
     if s.parent_remote { flags += 512 }
@@ -236,7 +236,7 @@ pub fn span_message(s: tracing.SpanData) -> Span {
 
 /// The export request for `spans` under the resource `resource`: one `ResourceSpans`, one
 /// `ScopeSpans` per scope name in order of first use (what `otlp.payload` writes as JSON).
-pub fn export_request(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> ExportTraceServiceRequest {
+fn export_request(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> ExportTraceServiceRequest {
     let mut scopes: List[String] = List.new()
     for s in spans {
         if !scopes.contains(s.scope) { scopes.push(s.scope.copy()) }
@@ -254,11 +254,11 @@ pub fn export_request(resource: tracing.Attrs, spans: List[tracing.SpanData]) ->
     ExportTraceServiceRequest(rs)
 }
 
-fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("")) }
+private fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("")) }
 
 /// The body of an export request, or why it cannot be written (a message past eider-proto's
 /// limits).
-pub fn encode(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> Result[List[u8], String] {
+fn encode(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> Result[List[u8], String] {
     match proto.marshal(proto.schema[ExportTraceServiceRequest](), export_request(resource, spans)) {
         Ok(b) => Ok(b)
         Err(e) => Err(text(serialization.error_text(e)))
@@ -267,14 +267,14 @@ pub fn encode(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> Result[
 
 /// The body of an export request: an `ExportTraceServiceRequest` in the Protobuf wire format
 /// (empty if it cannot be written; `encode` says why).
-pub fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
+fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
     encode(resource, spans).unwrap_or(List.new())
 }
 
 // ---- sending
 
 /// The request for `spans` to `ep`: a `POST` with the Protobuf body and the endpoint's headers.
-pub fn request(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> http.Request {
+fn request(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> http.Request {
     let mut req = http.request("POST", ep.path.copy())
     req.set_header("Content-Type", sys.lit("application/x-protobuf"))
     for h in ep.headers { req.headers.push(h) }
@@ -287,7 +287,7 @@ pub fn request(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> http.Request
 /// `partial_success` of its `ExportTraceServiceResponse`, if any), anything else a `Failure`
 /// with the message of its `google.rpc.Status` when the body is one (429, 502, 503 and 504 can
 /// be retried). An answer that says `application/json` is read as `otlp.receipt` reads it.
-pub fn receipt(resp: http.Response) -> Result[otlp.Receipt, otlp.Failure] {
+fn receipt(resp: http.Response) -> Result[otlp.Receipt, otlp.Failure] {
     match resp.header("content-type") {
         Some(ct) => {
             if http.eq_ci_s(http.media_type(ct), "application/json") { return otlp.receipt(resp) }
@@ -330,7 +330,7 @@ pub fn receipt(resp: http.Response) -> Result[otlp.Receipt, otlp.Failure] {
 
 /// Sends `spans` to `ep` as one Protobuf request and reads the collector's answer
 /// (`Endpoint.send` with this encoding).
-pub fn send(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> Result[otlp.Receipt, otlp.Failure] uses net, io, clock {
+fn send(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> Result[otlp.Receipt, otlp.Failure] uses net, io, clock {
     let mut req = request(ep, List.new())
     req.body = match encode(ep.resource, spans) {
         Ok(b) => b
@@ -344,17 +344,17 @@ pub fn send(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> Result[otlp.Rec
 }
 
 /// `send` to `ep` as an `otlp.Sender`, for `otlp.flush_with` and `otlp.run_with`.
-pub fn sender(ep: otlp.Endpoint) -> otlp.Sender uses net, io, clock {
+fn sender(ep: otlp.Endpoint) -> otlp.Sender uses net, io, clock {
     |spans: List[tracing.SpanData]| -> Result[otlp.Receipt, otlp.Failure] { send(ep, spans) }
 }
 
 /// `otlp.flush` with the Protobuf encoding: sends everything `buf` holds to `ep`, in batches.
-pub fn flush(buf: tracing.Buffer, ep: otlp.Endpoint) -> otlp.Flushed uses net, io, clock {
+fn flush(buf: tracing.Buffer, ep: otlp.Endpoint) -> otlp.Flushed uses net, io, clock {
     otlp.flush_with(buf, ep.max_batch, sender(ep))
 }
 
 /// `otlp.run` with the Protobuf encoding: flushes `buf` to `ep` every `every` until `stop` is
 /// cancelled, then once more.
-pub fn run(buf: tracing.Buffer, ep: otlp.Endpoint, every: time.Duration, stop: task.CancellationToken) -> otlp.Flushed uses net, io, clock {
+fn run(buf: tracing.Buffer, ep: otlp.Endpoint, every: time.Duration, stop: task.CancellationToken) -> otlp.Flushed uses net, io, clock {
     otlp.run_with(buf, ep.max_batch, sender(ep), every, stop)
 }

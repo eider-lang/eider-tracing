@@ -42,21 +42,21 @@ import http.secure
 import tracing
 import tracing.httpmw
 
-fn text(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap_or(String.from("")) }
+private fn text(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap_or(String.from("")) }
 
-fn absolute(url: List[u8]) -> bool {
+private fn absolute(url: List[u8]) -> bool {
     bytes.starts_with(url, sys.lit("http://")) || bytes.starts_with(url, sys.lit("https://"))
 }
 
-fn scheme(u: secure.Url) -> String {
+private fn scheme(u: secure.Url) -> String {
     if u.secure { String.from("https") } else { String.from("http") }
 }
 
-fn path(u: secure.Url) -> String { text(http.split_target(u.target.copy()).0) }
+private fn path(u: secure.Url) -> String { text(http.split_target(u.target.copy()).0) }
 
 /// `call` with the `traceparent` and `tracestate` of `ctx` in place of any it had. Unchanged
 /// (a copy) when `ctx` is not valid.
-pub fn inject(ctx: tracing.Context, call: pool.Call) -> pool.Call {
+fn inject(ctx: tracing.Context, call: pool.Call) -> pool.Call {
     let mut out = call.copy()
     if !ctx.is_valid() { return out }
     let mut hs = http.without(http.without(call.headers.copy(), sys.lit("traceparent")), sys.lit("tracestate"))
@@ -68,7 +68,7 @@ pub fn inject(ctx: tracing.Context, call: pool.Call) -> pool.Call {
 /// Starts the client span of `call` on `c`, a child of `parent` (see the module comment for
 /// its attributes). End it with `finish`. `send` does both; use the pair to add attributes
 /// of your own in between.
-pub fn begin(parent: tracing.Span, c: pool.Client, call: pool.Call) -> tracing.Span uses io, clock {
+fn begin(parent: tracing.Span, c: pool.Client, call: pool.Call) -> tracing.Span uses io, clock {
     let span = parent.tr.begin(text(call.method), tracing.Client, parent.context())
     if !span.is_recording() { return span }
     span.text("http.request.method", text(call.method))
@@ -101,7 +101,7 @@ pub fn begin(parent: tracing.Span, c: pool.Client, call: pool.Call) -> tracing.S
 }
 
 /// Records what `pool.Client.send` returned on `span` and ends it; gives the result back.
-pub fn finish(span: tracing.Span, got: Result[http.Response, ioerror.Error]) -> Result[http.Response, ioerror.Error] uses clock {
+fn finish(span: tracing.Span, got: Result[http.Response, ioerror.Error]) -> Result[http.Response, ioerror.Error] uses clock {
     match got {
         Ok(resp) => {
             if span.is_recording() {
@@ -152,18 +152,18 @@ pub fn finish(span: tracing.Span, got: Result[http.Response, ioerror.Error]) -> 
 
 /// Sends `call` through `c` under a client span that is a child of `parent`, with the span's
 /// `traceparent` (and the trace's `tracestate`) on the request and on every redirect of it.
-pub fn send(parent: tracing.Span, c: pool.Client, call: pool.Call) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
+fn send(parent: tracing.Span, c: pool.Client, call: pool.Call) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     let span = begin(parent, c, call)
     let got = c.send(inject(span.context(), call))
     finish(span, got)
 }
 
 /// GET `url` through `c` under a client span.
-pub fn get(parent: tracing.Span, c: pool.Client, url: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
+fn get(parent: tracing.Span, c: pool.Client, url: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     send(parent, c, pool.call("GET", url))
 }
 
 /// POST `body` to `url` through `c` under a client span.
-pub fn post(parent: tracing.Span, c: pool.Client, url: List[u8], content_type: str, body: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
+fn post(parent: tracing.Span, c: pool.Client, url: List[u8], content_type: str, body: List[u8]) -> Result[http.Response, ioerror.Error] uses net, io, clock, threads {
     send(parent, c, pool.call("POST", url).with_body(content_type, body))
 }
