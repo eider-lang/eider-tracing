@@ -36,7 +36,7 @@ version = "0.12.1"
 uses = ["clock", "fs", "io", "net", "threads"]
 ```
 
-or `eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.12.1`,
+or `eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.13.0`,
 which writes the grant. The package uses `io` (random ids, the stdout exporter), `clock` and
 `net` (the HTTP client calls of `httpmw`, `rpcmw` and the exporters), `threads`
 (`tracing.grpcmw` and `tracing.poolmw`: eider-rpc's gRPC and eider-http's pool use tasks) and

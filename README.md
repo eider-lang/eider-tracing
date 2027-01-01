@@ -19,7 +19,7 @@
 ## Get started
 
 ```sh
-eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.12.1
+eider add tracing --git https://github.com/eider-lang/eider-tracing.git --version 0.13.0
 ```
 
 This grants the package `clock`, `fs`, `io`, `net` and `threads`; [the reference](docs/reference.md#using-it) says which part needs
@@ -95,7 +95,7 @@ GET /todos/:id (server) trace=0af7651916cd43dd8448eb211c80319c
 ```
 
 This example also needs eider-http in your package:
-`eider add http --git https://github.com/eider-lang/eider-http.git --version 0.12.0`.
+`eider add http --git https://github.com/eider-lang/eider-http.git --version 0.13.0`.
 
 To send spans to a collector, queue them with `tracing.buffer` and run `otlp.run` in a task:
 [Exporting to a collector](docs/reference.md#exporting-to-a-collector) has the program.

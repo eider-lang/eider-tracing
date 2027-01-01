@@ -91,4 +91,4 @@ done
 export EIDER_PKG_OVERRIDE
 
 # `task.CancellationToken`: Eider 0.12.6 and later
-grep -q "pub type CancellationToken" "$toolchain/std/task.ei" 2>/dev/null || die "$toolchain ($chosen) is Eider $theirs; eider-$pkg_name $mine needs Eider 0.12.6 or later (\`eider toolchain install 0.12\`)"
+grep -q "pub type CancellationToken" "$toolchain/std/task.ei" 2>/dev/null || die "$toolchain ($chosen) is Eider $theirs; eider-$pkg_name $mine needs Eider 0.12.6 or later (\`eider toolchain install 0.13\`)"
