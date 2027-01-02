@@ -212,18 +212,18 @@ import tracing
 import tracing.w3c
 
 fn main() uses io {
-    let p = w3c.parse_traceparent(sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01")).unwrap()
+    let p = w3c.parse_traceparent("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes()).unwrap()
     io.outln(p.trace_id)
     io.outln(p.parent_id)
     print((p.flags & w3c.SAMPLED) == w3c.SAMPLED)
-    print(w3c.parse_traceparent(sys.lit("00-00000000000000000000000000000000-b7ad6b7169203331-01")).is_none())
+    print(w3c.parse_traceparent("00-00000000000000000000000000000000-b7ad6b7169203331-01".bytes()).is_none())
 
-    let ts = w3c.parse_tracestate(sys.lit("rojo=00f067aa0ba902b7, congo=t61rcWkgMzE")).unwrap()
+    let ts = w3c.parse_tracestate("rojo=00f067aa0ba902b7, congo=t61rcWkgMzE".bytes()).unwrap()
     io.outln(ts.get("congo").unwrap())
-    io.outln(ts.put("congo", sys.lit("ucfJifl5GOE")).unwrap().format())     // a changed member moves to the front
-    print(w3c.parse_tracestate(sys.lit("rojo=1,rojo=2")).is_none())
+    io.outln(ts.put("congo", "ucfJifl5GOE".bytes()).unwrap().format())     // a changed member moves to the front
+    print(w3c.parse_tracestate("rojo=1,rojo=2".bytes()).is_none())
 
-    let ctx = tracing.extract(Some(sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01")), Some(sys.lit("rojo=1")))
+    let ctx = tracing.extract(Some("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes()), Some("rojo=1".bytes()))
     print("{ctx.is_valid()} {ctx.remote} {ctx.sampled()}")
     io.outln(ctx.traceparent())
 }
@@ -268,7 +268,7 @@ fn main() uses io, clock {
         let work = span.child("say hello")
         work.end()
         // an outgoing request under this span carries its traceparent
-        let out = httpmw.inject(span.context(), http.request("GET", sys.lit("/downstream")))
+        let out = httpmw.inject(span.context(), http.request("GET", "/downstream".bytes()))
         http.respond(200, "text/plain", out.header("traceparent").unwrap())
     })
 
@@ -281,11 +281,11 @@ fn main() uses io, clock {
     })
     let app = httpmw.wrap(tr, router.handler(r))
 
-    let mut req = http.request("GET", sys.lit("/hello"))
-    req.set_header("traceparent", sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
+    let mut req = http.request("GET", "/hello".bytes())
+    req.set_header("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes())
     io.outln(hello(req).body)
-    let mut req2 = http.request("GET", sys.lit("/todos/7"))
-    req2.set_header("traceparent", sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
+    let mut req2 = http.request("GET", "/todos/7".bytes())
+    req2.set_header("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes())
     print(app(req2).status)
     for s in c.spans() {
         print("{s.name} ({tracing.kind_name(s.kind)}) trace={s.ctx.trace_id_text()} parent={String.from_bytes(s.parent_id.copy()).unwrap()}")
@@ -366,10 +366,10 @@ fn main() uses io, clock {
     })
     let app = rpcmw.server(tr, t)
 
-    let mut req = http.request("POST", sys.lit("/rpc"))
-    req.set_header("Content-Type", sys.lit("application/json"))
-    req.set_header("traceparent", sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
-    req.body = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":\"math.add\",\"params\":[40,2],\"id\":1}}")
+    let mut req = http.request("POST", "/rpc".bytes())
+    req.set_header("Content-Type", "application/json".bytes())
+    req.set_header("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes())
+    req.body = "{{\"jsonrpc\":\"2.0\",\"method\":\"math.add\",\"params\":[40,2],\"id\":1}}".bytes()
     io.outln(app(req).body)
     let s = c.spans()[0]
     print("{s.name} ({tracing.kind_name(s.kind)}) trace={s.ctx.trace_id_text()}")

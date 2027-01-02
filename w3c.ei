@@ -2,8 +2,8 @@
 //! the level 1 Recommendation): `traceparent` and `tracestate`, parsed strictly and written
 //! back. No clock, no ids of its own: `tracing` builds on it.
 //!
-//!     let p = w3c.parse_traceparent(sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
-//!     let ts = w3c.parse_tracestate(sys.lit("rojo=00f067aa0ba902b7,congo=t61rcWkgMzE"))
+//!     let p = w3c.parse_traceparent("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes())
+//!     let ts = w3c.parse_tracestate("rojo=00f067aa0ba902b7,congo=t61rcWkgMzE".bytes())
 //!
 //! `traceparent` is `version-trace_id-parent_id-flags`: a 2-hex version other than `ff`, a
 //! 32-hex trace id and a 16-hex parent id (lowercase, neither all zeros) and 2-hex flags.

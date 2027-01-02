@@ -83,7 +83,6 @@
 // 4. The answers `receipt` reads; then the exporter against an eider-http server on the
 //    loopback that plays the collector, and `flush_with` and `run_with` with a sender of the
 //    test's own.
-import core.sys
 import std.bytes
 import std.encoding
 import std.io
@@ -100,9 +99,9 @@ import tracing.jsonl
 import tracing.otlp
 import tracing.otlppb
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
-fn unhex(s: str) -> List[u8] { encoding.unhex(sys.lit(s)).unwrap() }
+fn unhex(s: str) -> List[u8] { encoding.unhex(s.bytes()).unwrap() }
 
 // ---- 1. the schema
 
@@ -283,7 +282,7 @@ fn check_golden(what: str, got: List[u8], want: str) uses io {
 // ---- 3. the decoded request as OTLP JSON, the way tracing/otlp writes it
 
 fn member(inout w: json.Writer, key: str, v: List[u8]) {
-    w.key(sys.lit(key))
+    w.key(key.bytes())
     w.string(v)
 }
 
@@ -295,11 +294,11 @@ fn any_json(inout w: json.Writer, v: Option[otlppb.AnyValue]) {
         Some(otlppb.StringValue(s)) => member(inout w, "stringValue", s.bytes())
         Some(otlppb.IntValue(n)) => member(inout w, "intValue", bytes.from_i64(n))
         Some(otlppb.BoolValue(b)) => {
-            w.key(sys.lit("boolValue"))
+            w.key("boolValue".bytes())
             w.bool(b)
         }
         Some(otlppb.DoubleValue(f)) => {
-            w.key(sys.lit("doubleValue"))
+            w.key("doubleValue".bytes())
             w.sep()
             bytes.append(inout w.out, jsonl.float_json(f))
         }
@@ -313,7 +312,7 @@ fn attrs_json(inout w: json.Writer, list: List[otlppb.KeyValue]) {
     for a in list {
         w.begin_object()
         member(inout w, "key", a.key.bytes())
-        w.key(sys.lit("value"))
+        w.key("value".bytes())
         any_json(inout w, a.value)
         w.end_object()
     }
@@ -326,30 +325,30 @@ fn span_json(inout w: json.Writer, s: otlppb.Span) {
     member(inout w, "spanId", hex(s.span_id))
     if s.trace_state.len() > 0 { member(inout w, "traceState", s.trace_state.bytes()) }
     if s.parent_span_id.data.len() > 0 { member(inout w, "parentSpanId", hex(s.parent_span_id)) }
-    w.key(sys.lit("flags"))
+    w.key("flags".bytes())
     w.int(s.flags as i64)
     member(inout w, "name", s.name.bytes())
-    w.key(sys.lit("kind"))
+    w.key("kind".bytes())
     w.int(s.kind as i64)
     member(inout w, "startTimeUnixNano", bytes.from_u64(s.start_time_unix_nano))
     member(inout w, "endTimeUnixNano", bytes.from_u64(s.end_time_unix_nano))
     if s.attributes.len() > 0 {
-        w.key(sys.lit("attributes"))
+        w.key("attributes".bytes())
         attrs_json(inout w, s.attributes)
     }
     if s.dropped_attributes_count > 0 {
-        w.key(sys.lit("droppedAttributesCount"))
+        w.key("droppedAttributesCount".bytes())
         w.int(s.dropped_attributes_count as i64)
     }
     if s.events.len() > 0 {
-        w.key(sys.lit("events"))
+        w.key("events".bytes())
         w.begin_array()
         for e in s.events {
             w.begin_object()
             member(inout w, "timeUnixNano", bytes.from_u64(e.time_unix_nano))
             member(inout w, "name", e.name.bytes())
             if e.attributes.len() > 0 {
-                w.key(sys.lit("attributes"))
+                w.key("attributes".bytes())
                 attrs_json(inout w, e.attributes)
             }
             w.end_object()
@@ -357,15 +356,15 @@ fn span_json(inout w: json.Writer, s: otlppb.Span) {
         w.end_array()
     }
     if s.dropped_events_count > 0 {
-        w.key(sys.lit("droppedEventsCount"))
+        w.key("droppedEventsCount".bytes())
         w.int(s.dropped_events_count as i64)
     }
-    w.key(sys.lit("status"))
+    w.key("status".bytes())
     w.begin_object()
     let st = s.status.unwrap()
     if st.message.len() > 0 { member(inout w, "message", st.message.bytes()) }
     if st.code != 0 {
-        w.key(sys.lit("code"))
+        w.key("code".bytes())
         w.int(st.code as i64)
     }
     w.end_object()
@@ -375,28 +374,28 @@ fn span_json(inout w: json.Writer, s: otlppb.Span) {
 fn request_json(r: otlppb.ExportTraceServiceRequest) -> List[u8] {
     let mut w = json.writer()
     w.begin_object()
-    w.key(sys.lit("resourceSpans"))
+    w.key("resourceSpans".bytes())
     w.begin_array()
     for rs in r.resource_spans {
         w.begin_object()
-        w.key(sys.lit("resource"))
+        w.key("resource".bytes())
         w.begin_object()
         let res = rs.resource.unwrap()
         if res.attributes.len() > 0 {
-            w.key(sys.lit("attributes"))
+            w.key("attributes".bytes())
             attrs_json(inout w, res.attributes)
         }
         w.end_object()
-        w.key(sys.lit("scopeSpans"))
+        w.key("scopeSpans".bytes())
         w.begin_array()
         for ss in rs.scope_spans {
             w.begin_object()
-            w.key(sys.lit("scope"))
+            w.key("scope".bytes())
             w.begin_object()
             let sc = ss.scope.unwrap()
             if sc.name.len() > 0 { member(inout w, "name", sc.name.bytes()) }
             w.end_object()
-            w.key(sys.lit("spans"))
+            w.key("spans".bytes())
             w.begin_array()
             for s in ss.spans { span_json(inout w, s) }
             w.end_array()

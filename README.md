@@ -79,8 +79,8 @@ fn main() uses io, clock {
     })
     let app = httpmw.wrap(tr, router.handler(r))   // give this to http.server
 
-    let mut req = http.request("GET", sys.lit("/todos/7"))
-    req.set_header("traceparent", sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"))
+    let mut req = http.request("GET", "/todos/7".bytes())
+    req.set_header("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes())
     print(app(req).status)
     for s in c.spans() {
         print("{s.name} ({tracing.kind_name(s.kind)}) trace={s.ctx.trace_id_text()}")

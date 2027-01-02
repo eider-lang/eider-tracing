@@ -37,7 +37,6 @@
 //! `http.response.status_code`; a 4xx or 5xx response or a failure to get one fails it. For
 //! eider-http's pooled client, add the headers yourself: `headers(ctx)` gives them.
 
-import core.sys
 import std.bytes
 import std.ioerror
 import std.net
@@ -77,8 +76,8 @@ fn context(req: http.Request) -> tracing.Context {
 fn headers(ctx: tracing.Context) -> List[http.Header] {
     let mut out: List[http.Header] = List.new()
     if !ctx.is_valid() { return out }
-    out.push(http.Header(sys.lit("traceparent"), ctx.traceparent()))
-    if ctx.tracestate.len() > 0 { out.push(http.Header(sys.lit("tracestate"), ctx.tracestate.copy())) }
+    out.push(http.Header("traceparent".bytes(), ctx.traceparent()))
+    if ctx.tracestate.len() > 0 { out.push(http.Header("tracestate".bytes(), ctx.tracestate.copy())) }
     out
 }
 
@@ -86,7 +85,7 @@ fn headers(ctx: tracing.Context) -> List[http.Header] {
 fn inject(ctx: tracing.Context, req: http.Request) -> http.Request {
     if !ctx.is_valid() { return req.copy() }
     let mut r = req.copy()
-    r.headers = http.without(http.without(r.headers, sys.lit("traceparent")), sys.lit("tracestate"))
+    r.headers = http.without(http.without(r.headers, "traceparent".bytes()), "tracestate".bytes())
     for h in headers(ctx) { r.headers.push(h) }
     r
 }

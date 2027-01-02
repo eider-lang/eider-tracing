@@ -33,7 +33,6 @@
 //! A program that imports this module imports http/pool and with it http/secure: it links the
 //! crypto backend even when every URL is `http://`, and needs the `threads` grant.
 
-import core.sys
 import std.bytes
 import std.ioerror
 import http
@@ -45,7 +44,7 @@ import tracing.httpmw
 private fn text(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap_or(String.from("")) }
 
 private fn absolute(url: List[u8]) -> bool {
-    bytes.starts_with(url, sys.lit("http://")) || bytes.starts_with(url, sys.lit("https://"))
+    bytes.starts_with(url, "http://".bytes()) || bytes.starts_with(url, "https://".bytes())
 }
 
 private fn scheme(u: secure.Url) -> String {
@@ -59,7 +58,7 @@ private fn path(u: secure.Url) -> String { text(http.split_target(u.target.copy(
 fn inject(ctx: tracing.Context, call: pool.Call) -> pool.Call {
     let mut out = call.copy()
     if !ctx.is_valid() { return out }
-    let mut hs = http.without(http.without(call.headers.copy(), sys.lit("traceparent")), sys.lit("tracestate"))
+    let mut hs = http.without(http.without(call.headers.copy(), "traceparent".bytes()), "tracestate".bytes())
     for h in httpmw.headers(ctx) { hs.push(h) }
     out.headers = hs
     out

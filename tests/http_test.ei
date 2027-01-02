@@ -3,7 +3,6 @@
 // continues that trace, its handler calls the backend under a client span, and the backend's
 // server span has that client span as its remote parent. Then the layer alone, without
 // sockets: no or an invalid traceparent, sampling, routes, failures, the request context.
-import core.sys
 import std.bytes
 import std.io
 import std.net
@@ -18,7 +17,7 @@ import http.server
 import tracing
 import tracing.httpmw
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 fn id(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap() }
 

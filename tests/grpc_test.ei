@@ -4,7 +4,6 @@
 // from its metadata. Then the statuses (which fail a server span and which a client span), a trap, a
 // deadline, an unknown method, the three streaming kinds, a call cancelled and one released
 // early, a caller that did not sample, the middleware form, and the helpers.
-import core.sys
 import std.bytes
 import std.fd
 import std.io
@@ -170,7 +169,7 @@ fn main() uses net, io, clock, threads {
     let o = grpc.call_opts()
 
     print("-- a unary call: client span, traceparent in the metadata, server span, the method's own span")
-    let caller = tracing.extract(Some(sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01")), Some(sys.lit("rojo=00f067aa0ba902b7")))
+    let caller = tracing.extract(Some("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01".bytes()), Some("rojo=00f067aa0ba902b7".bytes()))
     let job = tr_cli.start("restock", caller)
     print(outcome(grpcmw.unary(job, ch, "/shop.Stock/Get", ic, ic, item("bolt", 0), o)))
     job.end()
@@ -320,7 +319,7 @@ fn main() uses net, io, clock, threads {
     c.clear()
 
     print("-- the caller did not sample: nothing is recorded, the flag travels on")
-    let quiet = tr_cli.start("quiet", tracing.extract(Some(sys.lit("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00")), None))
+    let quiet = tr_cli.start("quiet", tracing.extract(Some("00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00".bytes()), None))
     print(outcome(grpcmw.unary(quiet, ch, "/shop.Stock/Get", ic, ic, item("bolt", 0), o)))
     quiet.end()
     print(c.len())
@@ -394,10 +393,10 @@ fn main() uses net, io, clock, threads {
     c.clear()
 
     print("-- metadata, inject, extract, split_method")
-    let ctx = tracing.extract(Some(sys.lit("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")), Some(sys.lit("rojo=1")))
-    let stale = o.with_metadata("traceparent", sys.lit("stale")).with_metadata("TraceState", sys.lit("stale=1")).with_metadata("x-token", sys.lit("abc")).with_timeout(time.seconds(3))
+    let ctx = tracing.extract(Some("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01".bytes()), Some("rojo=1".bytes()))
+    let stale = o.with_metadata("traceparent", "stale".bytes()).with_metadata("TraceState", "stale=1".bytes()).with_metadata("x-token", "abc".bytes()).with_timeout(time.seconds(3))
     let inj = grpcmw.inject(ctx, stale)
-    for h in inj.metadata { io.outln(bytes.concat(bytes.concat(h.name, sys.lit(": ")), h.value)) }
+    for h in inj.metadata { io.outln(bytes.concat(bytes.concat(h.name, ": ".bytes()), h.value)) }
     print("{inj.timeout.is_some()} {inj.compress}")
     print(grpcmw.inject(tracing.none(), stale).metadata.len())
     print(grpcmw.metadata(tracing.none()).len())
@@ -405,7 +404,7 @@ fn main() uses net, io, clock, threads {
     let back = grpcmw.extract(inj.metadata)
     print("{back.is_valid()} {back.remote} {back.sampled()} {id(back.tracestate)}")
     let mut two = grpcmw.metadata(ctx)
-    two.push(http.Header("tracestate".bytes(), sys.lit("congo=2")))
+    two.push(http.Header("tracestate".bytes(), "congo=2".bytes()))
     io.outln(grpcmw.extract(two).tracestate)
     for m in ["/shop.Stock/Get", "shop.Stock/Get", "/a/b/c", "nothing", "", "/"] {
         let (svc, name) = grpcmw.split_method(m.bytes())

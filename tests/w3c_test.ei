@@ -1,11 +1,10 @@
 // tracing/w3c: traceparent and tracestate against the examples of the W3C Trace Context
 // Recommendation and against malformed input; tracing.extract and Context.traceparent on top
-import core.sys
 import std.io
 import tracing
 import tracing.w3c
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 fn tp(s: str) uses io {
     match w3c.parse_traceparent(lit(s)) {

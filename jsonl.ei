@@ -19,7 +19,6 @@
 //! This is a development format, not a wire format: nothing reads it back. `line` builds a
 //! line without writing it.
 
-import core.sys
 import std.bytes
 import std.io
 import std.time
@@ -28,9 +27,9 @@ import tracing
 
 /// A float as JSON: a number, or the string "NaN", "Infinity" or "-Infinity".
 fn float_json(v: f64) -> List[u8] {
-    if v != v { return sys.lit("\"NaN\"") }
-    if v > 1.7976931348623157e308 { return sys.lit("\"Infinity\"") }
-    if v < -1.7976931348623157e308 { return sys.lit("\"-Infinity\"") }
+    if v != v { return "\"NaN\"".bytes() }
+    if v > 1.7976931348623157e308 { return "\"Infinity\"".bytes() }
+    if v < -1.7976931348623157e308 { return "\"-Infinity\"".bytes() }
     v.to_string().bytes()
 }
 
@@ -56,7 +55,7 @@ private fn attributes(inout w: json.Writer, list: List[tracing.Attr]) {
 }
 
 private fn member(inout w: json.Writer, key: str, v: List[u8]) {
-    w.key(sys.lit(key))
+    w.key(key.bytes())
     w.string(v)
 }
 
@@ -71,33 +70,33 @@ fn line(s: tracing.SpanData) -> List[u8] {
     member(inout w, "trace_id", s.ctx.trace_id.copy())
     member(inout w, "span_id", s.ctx.span_id.copy())
     if s.parent_id.len() > 0 { member(inout w, "parent_id", s.parent_id.copy()) }
-    member(inout w, "kind", sys.lit(tracing.kind_name(s.kind)))
+    member(inout w, "kind", tracing.kind_name(s.kind).bytes())
     member(inout w, "start", rfc3339(s.start_ns))
-    w.key(sys.lit("duration_ns"))
+    w.key("duration_ns".bytes())
     w.int(s.end_ns - s.start_ns)
     match s.status {
-        tracing.Unset => member(inout w, "status", sys.lit("unset"))
-        tracing.Okay => member(inout w, "status", sys.lit("ok"))
+        tracing.Unset => member(inout w, "status", "unset".bytes())
+        tracing.Okay => member(inout w, "status", "ok".bytes())
         tracing.Failed(m) => {
-            member(inout w, "status", sys.lit("error"))
+            member(inout w, "status", "error".bytes())
             member(inout w, "error", m.bytes())
         }
     }
     if s.scope.len() > 0 { member(inout w, "scope", s.scope.bytes()) }
     if s.ctx.tracestate.len() > 0 { member(inout w, "tracestate", s.ctx.tracestate.copy()) }
     if s.attrs.len() > 0 {
-        w.key(sys.lit("attributes"))
+        w.key("attributes".bytes())
         attributes(inout w, s.attrs)
     }
     if s.events.len() > 0 {
-        w.key(sys.lit("events"))
+        w.key("events".bytes())
         w.begin_array()
         for e in s.events {
             w.begin_object()
             member(inout w, "name", e.name.bytes())
             member(inout w, "time", rfc3339(e.time_ns))
             if e.attrs.len() > 0 {
-                w.key(sys.lit("attributes"))
+                w.key("attributes".bytes())
                 attributes(inout w, e.attrs)
             }
             w.end_object()
@@ -105,11 +104,11 @@ fn line(s: tracing.SpanData) -> List[u8] {
         w.end_array()
     }
     if s.dropped_attrs > 0 {
-        w.key(sys.lit("dropped_attributes"))
+        w.key("dropped_attributes".bytes())
         w.int(s.dropped_attrs)
     }
     if s.dropped_events > 0 {
-        w.key(sys.lit("dropped_events"))
+        w.key("dropped_events".bytes())
         w.int(s.dropped_events)
     }
     w.end_object()

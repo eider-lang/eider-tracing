@@ -8,7 +8,6 @@
 //
 // This program needs the crypto backend of the toolchain: scripts/test.sh skips it on a
 // toolchain without one.
-import core.sys
 import std.bytes
 import std.fs
 import std.io
@@ -23,7 +22,7 @@ import tracing.otlp
 import tracing.otlppb
 import tracing.otlptls
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 type Seen = { requests: List[http.Request], answers: List[http.Response] }
 
@@ -82,7 +81,7 @@ fn url(scheme: str, host: str, port: i32, path: str) -> List[u8] {
 }
 
 fn trust(root: str) -> secure.ClientTls uses fs {
-    secure.client_roots_pem(fs.read(sys.lit(root)).unwrap()).unwrap()
+    secure.client_roots_pem(fs.read(root.bytes()).unwrap()).unwrap()
 }
 
 fn show_receipt(r: Result[otlp.Receipt, otlp.Failure]) uses io {

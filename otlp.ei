@@ -35,7 +35,6 @@
 //! through `flush_with` and `run_with`, which are `flush` and `run` for any function that sends
 //! one batch (a `Sender`).
 
-import core.sys
 import std.bytes
 import std.net
 import std.task
@@ -59,16 +58,16 @@ type Endpoint = {
 /// The collector at `addr`: path `/v1/traces`, no extra headers, an empty resource, 10 seconds
 /// per request, at most 512 spans per request.
 fn endpoint(addr: net.Addr) -> Endpoint {
-    Endpoint(addr, sys.lit("/v1/traces"), List.new(), tracing.attrs(), time.seconds(10), 512)
+    Endpoint(addr, "/v1/traces".bytes(), List.new(), tracing.attrs(), time.seconds(10), 512)
 }
 
 impl Endpoint {
-    fn with_path(self, path: str) -> Endpoint { Endpoint(self.addr, sys.lit(path), self.headers, self.resource, self.timeout, self.max_batch) }
+    fn with_path(self, path: str) -> Endpoint { Endpoint(self.addr, path.bytes(), self.headers, self.resource, self.timeout, self.max_batch) }
 
     /// A header every request carries (an API key, a tenant).
     fn with_header(self, name: str, value: List[u8]) -> Endpoint {
         let mut hs = self.headers.copy()
-        hs.push(http.Header(sys.lit(name), value))
+        hs.push(http.Header(name.bytes(), value))
         Endpoint(self.addr, self.path, hs, self.resource, self.timeout, self.max_batch)
     }
 
@@ -86,7 +85,7 @@ impl Endpoint {
     /// The request for `spans`: a `POST` with the JSON body and the endpoint's headers.
     fn request(self, spans: List[tracing.SpanData]) -> http.Request {
         let mut req = http.request("POST", self.path.copy())
-        req.set_header("Content-Type", sys.lit("application/json"))
+        req.set_header("Content-Type", "application/json".bytes())
         for h in self.headers { req.headers.push(h) }
         req.body = payload(self.resource, spans)
         req.keep_alive = false
@@ -166,7 +165,7 @@ fn receipt(resp: http.Response) -> Result[Receipt, Failure] {
 // ---- the payload
 
 private fn member(inout w: json.Writer, key: str, v: List[u8]) {
-    w.key(sys.lit(key))
+    w.key(key.bytes())
     w.string(v)
 }
 
@@ -176,11 +175,11 @@ private fn any_value(inout w: json.Writer, v: tracing.Value) {
         tracing.Text(s) => member(inout w, "stringValue", s.bytes())
         tracing.Int(n) => member(inout w, "intValue", bytes.from_i64(n))
         tracing.Flag(b) => {
-            w.key(sys.lit("boolValue"))
+            w.key("boolValue".bytes())
             w.bool(b)
         }
         tracing.Float(f) => {
-            w.key(sys.lit("doubleValue"))
+            w.key("doubleValue".bytes())
             w.sep()
             bytes.append(inout w.out, jsonl.float_json(f))
         }
@@ -193,7 +192,7 @@ private fn key_values(inout w: json.Writer, list: List[tracing.Attr]) {
     for a in list {
         w.begin_object()
         member(inout w, "key", a.key.bytes())
-        w.key(sys.lit("value"))
+        w.key("value".bytes())
         any_value(inout w, a.value)
         w.end_object()
     }
@@ -220,30 +219,30 @@ private fn span(inout w: json.Writer, s: tracing.SpanData) {
     // the W3C flags, bit 8: bit 9 is meaningful, bit 9: the parent is remote
     let mut flags: i64 = (s.ctx.flags as i64) + 256
     if s.parent_remote { flags += 512 }
-    w.key(sys.lit("flags"))
+    w.key("flags".bytes())
     w.int(flags)
     member(inout w, "name", s.name.bytes())
-    w.key(sys.lit("kind"))
+    w.key("kind".bytes())
     w.int(kind_code(s.kind))
     member(inout w, "startTimeUnixNano", bytes.from_i64(s.start_ns))
     member(inout w, "endTimeUnixNano", bytes.from_i64(s.end_ns))
     if s.attrs.len() > 0 {
-        w.key(sys.lit("attributes"))
+        w.key("attributes".bytes())
         key_values(inout w, s.attrs)
     }
     if s.dropped_attrs > 0 {
-        w.key(sys.lit("droppedAttributesCount"))
+        w.key("droppedAttributesCount".bytes())
         w.int(s.dropped_attrs)
     }
     if s.events.len() > 0 {
-        w.key(sys.lit("events"))
+        w.key("events".bytes())
         w.begin_array()
         for e in s.events {
             w.begin_object()
             member(inout w, "timeUnixNano", bytes.from_i64(e.time_ns))
             member(inout w, "name", e.name.bytes())
             if e.attrs.len() > 0 {
-                w.key(sys.lit("attributes"))
+                w.key("attributes".bytes())
                 key_values(inout w, e.attrs)
             }
             w.end_object()
@@ -251,20 +250,20 @@ private fn span(inout w: json.Writer, s: tracing.SpanData) {
         w.end_array()
     }
     if s.dropped_events > 0 {
-        w.key(sys.lit("droppedEventsCount"))
+        w.key("droppedEventsCount".bytes())
         w.int(s.dropped_events)
     }
-    w.key(sys.lit("status"))
+    w.key("status".bytes())
     w.begin_object()
     match s.status {
         tracing.Unset => {}
         tracing.Okay => {
-            w.key(sys.lit("code"))
+            w.key("code".bytes())
             w.int(1)
         }
         tracing.Failed(m) => {
             if m.len() > 0 { member(inout w, "message", m.bytes()) }
-            w.key(sys.lit("code"))
+            w.key("code".bytes())
             w.int(2)
         }
     }
@@ -281,25 +280,25 @@ fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
     }
     let mut w = json.writer()
     w.begin_object()
-    w.key(sys.lit("resourceSpans"))
+    w.key("resourceSpans".bytes())
     w.begin_array()
     w.begin_object()
-    w.key(sys.lit("resource"))
+    w.key("resource".bytes())
     w.begin_object()
     if resource.list.len() > 0 {
-        w.key(sys.lit("attributes"))
+        w.key("attributes".bytes())
         key_values(inout w, resource.list)
     }
     w.end_object()
-    w.key(sys.lit("scopeSpans"))
+    w.key("scopeSpans".bytes())
     w.begin_array()
     for name in scopes {
         w.begin_object()
-        w.key(sys.lit("scope"))
+        w.key("scope".bytes())
         w.begin_object()
         if name.len() > 0 { member(inout w, "name", name.bytes()) }
         w.end_object()
-        w.key(sys.lit("spans"))
+        w.key("spans".bytes())
         w.begin_array()
         for s in spans {
             if s.scope == name { span(inout w, s) }

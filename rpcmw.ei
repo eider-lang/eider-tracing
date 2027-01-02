@@ -24,7 +24,6 @@
 //!
 //!     let reply = rpcmw.call(span, inout conn, "/rpc", "math.add", params, 1, dl)?
 
-import core.sys
 import std.bytes
 import std.ioerror
 import std.time
@@ -146,8 +145,8 @@ private fn client_span(parent: tracing.Span, method: str, id: Option[i64]) -> tr
 }
 
 private fn post(span: tracing.Span, inout c: client.Conn, target: str, body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
-    let mut req = http.request("POST", sys.lit(target))
-    req.set_header("Content-Type", sys.lit("application/json"))
+    let mut req = http.request("POST", target.bytes())
+    req.set_header("Content-Type", "application/json".bytes())
     req.body = body
     c.request(httpmw.inject(span.context(), req), dl)
 }
@@ -169,7 +168,7 @@ private fn status_error(status: i32) -> String {
 /// the span (and is still an `Ok(Fault(e))`, as in `rpc/client`).
 fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[rpcclient.Reply, String] uses net, io, clock {
     let span = client_span(parent, method, Some(id))
-    let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, Some(id)), dl) {
+    let resp = match post(span, inout c, target, rpcclient.request_body(method.bytes(), params, Some(id)), dl) {
         Ok(r) => r
         Err(why) => { return failed(span, why.message) }
     }
@@ -193,7 +192,7 @@ fn call(parent: tracing.Span, inout c: client.Conn, target: str, method: str, pa
 /// `rpc/client`'s `notify` under a client span: Ok when the server answered 204.
 fn notify(parent: tracing.Span, inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, String] uses net, io, clock {
     let span = client_span(parent, method, None)
-    let resp = match post(span, inout c, target, rpcclient.request_body(sys.lit(method), params, None), dl) {
+    let resp = match post(span, inout c, target, rpcclient.request_body(method.bytes(), params, None), dl) {
         Ok(r) => r
         Err(why) => { return failed(span, why.message) }
     }

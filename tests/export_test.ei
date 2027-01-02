@@ -2,7 +2,6 @@
 // (field names and value encodings of the OTLP specification, checked by reading the body
 // back as JSON); and the exporter against an eider-http server on the loopback that plays
 // the collector: success, partial success, a status to retry and a final one.
-import core.sys
 import std.bytes
 import std.io
 import std.net
@@ -15,7 +14,7 @@ import tracing
 import tracing.jsonl
 import tracing.otlp
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 /// What the collector saw and what it answers next.
 type Seen = { requests: List[http.Request], answers: List[http.Response] }

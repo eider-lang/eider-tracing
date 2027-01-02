@@ -1,10 +1,9 @@
 // tracing: samplers (always on, always off, ratio by trace id, parent-based) and what a span
 // that is not sampled still does (it has a context to propagate and exports nothing)
-import core.sys
 import std.io
 import tracing
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 fn remote(sampled: bool) -> tracing.Context {
     let flags = if sampled { "01" } else { "00" }

@@ -6,7 +6,6 @@
 //
 // http/pool imports http/secure, so this program links the crypto backend although it never
 // uses TLS: scripts/test.sh skips it on a toolchain without one.
-import core.sys
 import std.bytes
 import std.io
 import std.net
@@ -20,7 +19,7 @@ import http.server
 import tracing
 import tracing.poolmw
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 fn id(b: List[u8]) -> String { String.from_bytes(b.copy()).unwrap() }
 

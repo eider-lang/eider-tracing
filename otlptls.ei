@@ -31,7 +31,6 @@
 //!
 //! A program that imports this module links the crypto backend of the toolchain.
 
-import core.sys
 import std.ioerror
 import std.net
 import std.task
@@ -61,7 +60,7 @@ fn endpoint(url: List[u8], tls: secure.ClientTls) -> Result[Endpoint, String] {
     if u.ws { return Err(String.from("otlptls: the endpoint must be an http:// or https:// URL")) }
     let mut plain = otlp.endpoint(net.ipv4(0, 0, 0, 0, 0))
     let bare = url_has_no_path(url)
-    plain.path = if bare { sys.lit("/v1/traces") } else { u.target.copy() }
+    plain.path = if bare { "/v1/traces".bytes() } else { u.target.copy() }
     Ok(Endpoint(u, tls, false, plain))
 }
 

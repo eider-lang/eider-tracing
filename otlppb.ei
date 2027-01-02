@@ -28,7 +28,6 @@
 //! `google.rpc.Status`. `receipt` reads both, and reads a JSON answer as `otlp.receipt` does
 //! when the response says `application/json`.
 
-import core.sys
 import std.encoding
 import std.net
 import std.serialization
@@ -276,7 +275,7 @@ fn payload(resource: tracing.Attrs, spans: List[tracing.SpanData]) -> List[u8] {
 /// The request for `spans` to `ep`: a `POST` with the Protobuf body and the endpoint's headers.
 fn request(ep: otlp.Endpoint, spans: List[tracing.SpanData]) -> http.Request {
     let mut req = http.request("POST", ep.path.copy())
-    req.set_header("Content-Type", sys.lit("application/x-protobuf"))
+    req.set_header("Content-Type", "application/x-protobuf".bytes())
     for h in ep.headers { req.headers.push(h) }
     req.body = payload(ep.resource, spans)
     req.keep_alive = false
